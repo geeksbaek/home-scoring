@@ -58,7 +58,7 @@
 - **주의**: 개별사용료 필드는 **문자열**로 반환 → `parseFloat` 필수
 - 세대수: K-apt V4 API (`AptBasisInfoServiceV4`)에서 가져옴
 - 단위: 원(단지전체) → 세대수 나누기 → 만원/세대/월
-- K-apt V2 API 키: `1ff1ae432a7521066d60fe891f54e1ffaa1dc8e6c5da8681a378a8ff2f6fdb04`
+- K-apt V2 API 키: `(공공데이터포털 serviceKey — 레포에 적지 않음, 환경변수 KAPT_API_KEY)`
 - 현재 **552/560 확보**, 평균 28.3만원/세대/월
 
 ## 배정초등학교
