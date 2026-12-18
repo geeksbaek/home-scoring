@@ -1,0 +1,103 @@
+{
+  "shards": [
+    {
+      "key": "seoul-1",
+      "label": "서울특별시 1",
+      "url": "data-seoul-1.json",
+      "hash": "cf6e7d75c2",
+      "count": 2758,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-2",
+      "label": "서울특별시 2",
+      "url": "data-seoul-2.json",
+      "hash": "d5f6e44b4b",
+      "count": 2779,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-3",
+      "label": "서울특별시 3",
+      "url": "data-seoul-3.json",
+      "hash": "6ccdc9b78b",
+      "count": 3006,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-4",
+      "label": "서울특별시 4",
+      "url": "data-seoul-4.json",
+      "hash": "d8a21f2ece",
+      "count": 3205,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-5",
+      "label": "서울특별시 5",
+      "url": "data-seoul-5.json",
+      "hash": "fff95c398e",
+      "count": 2420,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "gyeonggi-1",
+      "label": "경기도 1",
+      "url": "data-gyeonggi-1.json",
+      "hash": "6d02d24069",
+      "count": 2579,
+      "region_prefixes": [
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "하남시"
+      ]
+    },
+    {
+      "key": "gyeonggi-2",
+      "label": "경기도 2",
+      "url": "data-gyeonggi-2.json",
+      "hash": "fd09efd12d",
+      "count": 2696,
+      "region_prefixes": [
+        "과천시",
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "의왕시",
+        "하남시",
+        "화성시"
+      ]
+    },
+    {
+      "key": "gyeonggi-3",
+      "label": "경기도 3",
+      "url": "data-gyeonggi-3.json",
+      "hash": "2f1ee27ba3",
+      "count": 521,
+      "region_prefixes": [
+        "과천시",
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "의왕시",
+        "하남시",
+        "화성시"
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-18T09:02:16.630Z"
+}
