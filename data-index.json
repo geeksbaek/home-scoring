@@ -1,0 +1,113 @@
+{
+  "shards": [
+    {
+      "key": "seoul-1",
+      "label": "서울특별시 1",
+      "url": "data-seoul-1.json",
+      "hash": "03864c8f6c",
+      "count": 2659,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-2",
+      "label": "서울특별시 2",
+      "url": "data-seoul-2.json",
+      "hash": "d3abd1fd7d",
+      "count": 2687,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-3",
+      "label": "서울특별시 3",
+      "url": "data-seoul-3.json",
+      "hash": "a3a2a2dfcc",
+      "count": 2849,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-4",
+      "label": "서울특별시 4",
+      "url": "data-seoul-4.json",
+      "hash": "800deafaf8",
+      "count": 3150,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-5",
+      "label": "서울특별시 5",
+      "url": "data-seoul-5.json",
+      "hash": "6cc1a10950",
+      "count": 2802,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "seoul-6",
+      "label": "서울특별시 6",
+      "url": "data-seoul-6.json",
+      "hash": "28304bcc62",
+      "count": 44,
+      "region_prefixes": [
+        "서울특별시"
+      ]
+    },
+    {
+      "key": "gyeonggi-1",
+      "label": "경기도 1",
+      "url": "data-gyeonggi-1.json",
+      "hash": "39d705f581",
+      "count": 2501,
+      "region_prefixes": [
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "하남시"
+      ]
+    },
+    {
+      "key": "gyeonggi-2",
+      "label": "경기도 2",
+      "url": "data-gyeonggi-2.json",
+      "hash": "0b8e7d7db8",
+      "count": 2601,
+      "region_prefixes": [
+        "과천시",
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "의왕시",
+        "하남시",
+        "화성시"
+      ]
+    },
+    {
+      "key": "gyeonggi-3",
+      "label": "경기도 3",
+      "url": "data-gyeonggi-3.json",
+      "hash": "de19689f05",
+      "count": 700,
+      "region_prefixes": [
+        "과천시",
+        "성남시",
+        "수원시",
+        "안양시",
+        "용인시",
+        "의왕시",
+        "하남시",
+        "화성시"
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-24T09:02:22.651Z"
+}
