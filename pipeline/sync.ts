@@ -5,7 +5,7 @@
  *   bun src/sync.ts
  */
 
-import { copyFileSync, existsSync, readdirSync, rmSync, unlinkSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type Trade, readCsv, mean, median, mode, groupBy } from "./csv";
@@ -174,6 +174,26 @@ async function copyFileTimeout(src: string, dst: string, ms: number): Promise<bo
   return outcome === "ok";
 }
 
+/** 일일 작업과 출퇴근 측정이 겹치면 public/·dist/를 서로 지운다. 먼저 온 쪽이 끝날 때까지 기다린다. */
+async function lockPages(): Promise<() => void> {
+  const lock = join(ROOT, ".sync.lock");
+  for (;;) {
+    try {
+      writeFileSync(lock, String(process.pid), { flag: "wx" });
+      return () => rmSync(lock, { force: true });
+    } catch (e: any) {
+      if (e.code !== "EEXIST") throw e;
+    }
+    const pid = Number(existsSync(lock) ? readFileSync(lock, "utf8") : 0);
+    try {
+      if (pid) process.kill(pid, 0);
+      await Bun.sleep(1000);
+    } catch {
+      rmSync(lock, { force: true }); // 죽은 프로세스가 남긴 잠금
+    }
+  }
+}
+
 export async function sync() {
   // iCloud 미러링 (비핵심, 타임아웃 보호 — iCloud 응답 없어도 배포 진행)
   for (const name of ICLOUD_FILES) {
@@ -186,7 +206,12 @@ export async function sync() {
 
   // GitHub Pages
   if (existsSync(PAGES_DIR)) {
-    await updatePages();
+    const unlock = await lockPages();
+    try {
+      await updatePages();
+    } finally {
+      unlock();
+    }
   }
 }
 
