@@ -17,7 +17,8 @@ import json, os, re, sys, time, math
 from pathlib import Path
 from curl_cffi import requests
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = (Path(sys.executable).parent.parent.parent if getattr(sys, "frozen", False)  # 맥미니: bin/<이름>/<이름>
+        else Path(__file__).resolve().parent.parent)
 DATA = ROOT / "data"
 CACHE = DATA / "_vi_cache"
 CACHE.mkdir(exist_ok=True)

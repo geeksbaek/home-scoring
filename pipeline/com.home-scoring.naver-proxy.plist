@@ -7,7 +7,6 @@
   중지/제거:
     launchctl unload ~/Library/LaunchAgents/com.home-scoring.naver-proxy.plist
   로그: ~/Library/Logs/home-scoring/naver-proxy.{log,err}
-  curl_cffi 필요: /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 -m pip install curl_cffi
 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -25,8 +24,7 @@
 	<string>com.home-scoring.naver-proxy</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/Frameworks/Python.framework/Versions/3.13/bin/python3</string>
-		<string>pipeline/naver_proxy.py</string>
+		<string>/Users/jongyeol/Library/Application Support/home-scoring/bin/naver_proxy/naver_proxy</string>
 	</array>
 	<key>KeepAlive</key>
 	<true/>
@@ -39,6 +37,6 @@
 	<key>ThrottleInterval</key>
 	<integer>10</integer>
 	<key>WorkingDirectory</key>
-	<string>/Users/jongyeol/GitHub/home-scoring</string>
+	<string>/Users/jongyeol/Library/Application Support/home-scoring</string>
 </dict>
 </plist>

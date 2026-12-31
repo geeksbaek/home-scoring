@@ -10,7 +10,7 @@
 - **프론트엔드 기능 개발 후 자동 커밋·배포**: `home-scoring/src/` 변경 작업이 끝나면 사용자 별도 지시 없이 다음 절차를 자동 수행한다. 작업 단위가 명확히 마무리된 시점(타입 체크 통과 + UI 검증 완료)에만 실행하고, 중간 산출물 상태에서는 금지.
   1. `home-scoring`에서 변경된 소스 파일만 선택적으로 add (전체 add는 hook으로 자동 차단됨 — `.claude/hooks/block-git-add-all.sh`).
   2. 변경 내용을 요약한 한국어 커밋 메시지로 main에 commit + push.
-  3. `bun run build` → `dist/`를 임시 git init → `gh-pages` 브랜치로 force push (sync.ts 배포 로직과 동일).
+  3. 맥미니에서 `"$HOME/Library/Application Support/home-scoring/deploy.sh"` (M3에서 묶어 설치) → 같은 폴더에서 `bin/home-scoring sync` (최신 자료와 합쳐 `gh-pages`로 force push). **M3에서 바로 배포하지 않는다** — M3의 `data/`·`public/`은 옛 사본이라 옛 자료가 올라간다.
   4. 배포 결과 한 줄 보고 (커밋 해시, gh-pages 해시).
 
 ## 프로젝트 개요
@@ -24,11 +24,13 @@
 ## 저장소 구조 (단일 repo)
 
 과거 백엔드(`~/GitHub/home`)와 프론트엔드(`~/GitHub/home-scoring`)가 분리돼 있었으나 **`home-scoring` 단일 repo로 통합**됨.
-- `pipeline/` — 데이터 파이프라인 (Bun/TS): `daily.ts`, `sync.ts`, `commute.ts`, `collect_*.ts` 등. 경로는 모두 `import.meta.dir` 상대 → repo 루트 기준.
+- `pipeline/` — 데이터 파이프라인 (Bun/TS): `daily.ts`, `sync.ts`, `commute.ts`, `collect_*.ts` 등. 자료 폴더와 다른 단계 부르기는 `root.ts`, 맥미니 실행 파일의 입구는 `cli.ts`.
 - `src/` — React+Vite 프론트엔드.
-- `scripts/` — MOLIT 보도자료 수집(`collect_molit_press.ts`).
+- `scripts/` — MOLIT 보도자료 수집(`collect_molit_press.ts`), 맥미니용 묶기(`build-macmini.sh`, M3에서)·설치(`deploy-macmini.sh`, 맥미니에서).
 - `data/` — 파이프라인 입출력. **`data/*.json`은 .gitignore**(대용량, gh-pages로만 배포). `molit_press_releases.json`·`molit_press_attachments/`만 추적.
 - `pipeline/sync.ts`가 스코어링 후 `public/` shard 작성 → `bun run build` → `dist/`를 `gh-pages` 브랜치로 force push.
+
+**실행 위치 (2026-12-31~)**: 소스와 빌드는 M3(`ssh m3max`, `~/GitHub/home-scoring`), 예약 실행은 맥미니. 맥미니에는 소스 없이 `~/Library/Application Support/home-scoring/`에 `bin/home-scoring`(단계 전부), `bin/verify_identity/`·`bin/naver_proxy/`(파이썬 포함), `web/`(자료 뺀 화면), `data/`, `public/`, `.env`만 있다. 최신 자료는 맥미니에 있다. `sync`가 `web/` + `public/` → `dist/` → `gh-pages`. 손으로 돌릴 때: `bin/home-scoring <단계> [옵션]`, 배포 없이 보려면 `sync --no-push`.
 
 ## 같은 단지명 멀티 단지 분리
 
@@ -38,16 +40,16 @@
 
 | 시각 | 작업 | 비고 |
 |------|------|------|
-| 05:00 | MOLIT 보도자료 수집·변환 | `cd ~/GitHub/home-scoring && bun scripts/collect_molit_press.ts --download-attachments --convert-md` (RSS 증분 + PDF → markdown via `codex` gpt-5.5 high → `public/molit_press.json`) |
-| 06:30 | 출근 시간 측정 (일찍) | `bun pipeline/commute.ts` |
-| 07:30 | 일일 파이프라인 | `bun pipeline/daily.ts` (공휴일 자동 스킵) |
-| 08:00 | 출근 시간 측정 (늦게) | `bun pipeline/commute.ts` |
-| 16:00 | 퇴근 시간 측정 (일찍) | `bun pipeline/commute.ts --reverse` |
-| 18:00 | 퇴근 시간 측정 (늦게) | `bun pipeline/commute.ts --reverse` |
+| 05:00 | MOLIT 보도자료 수집·변환 | `home-scoring molit_press --download-attachments --convert-md` (RSS 증분 + PDF → markdown via `codex` gpt-5.5 high → `public/molit_press.json`) |
+| 06:30 | 출근 시간 측정 (일찍) | `home-scoring commute` |
+| 07:30 | 일일 파이프라인 | `home-scoring daily` (공휴일 자동 스킵) |
+| 08:00 | 출근 시간 측정 (늦게) | `home-scoring commute` |
+| 16:00 | 퇴근 시간 측정 (일찍) | `home-scoring commute --reverse` |
+| 18:00 | 퇴근 시간 측정 (늦게) | `home-scoring commute --reverse` |
 
 **launchd 운영**:
 - plist: `~/Library/LaunchAgents/com.home-scoring.{molit-press,commute-morning,commute-morning2,daily,commute-evening,commute-evening2}.plist`
-- 모두 `WorkingDirectory = ~/GitHub/home-scoring`. daily/commute는 `pipeline/`, molit은 `scripts/` 실행.
+- 모두 `WorkingDirectory = ~/Library/Application Support/home-scoring`, 실행 파일은 그 안의 `bin/home-scoring <단계>`.
 - 로그: `~/Library/Logs/home-scoring/{label}.log` / `.err`
 - plist 수정 후 `launchctl unload <plist> && launchctl load <plist>`로 reload.
 - **wall-clock 스케줄 한계**: 지정 시각에 맥이 sleep이면 그날 미실행 → 깨어날 때 1회만 catch-up. 정시 실행 보장 안 됨.

@@ -9,10 +9,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Papa from "papaparse";
+import { ROOT } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 const DATA_DIR = join(ROOT, "data");
-const PAGES_DIR = join(ROOT, "..", "home-scoring");
+const PAGES_DIR = ROOT;
 
 const API_KEY = process.env.PUBLIC_DATA_API_KEY!;
 const KAKAO_KEY = process.env.KAKAO_REST_API_KEY!;

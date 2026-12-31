@@ -11,8 +11,8 @@ import { join } from "node:path";
 import { existsSync, rmSync } from "node:fs";
 import { $ } from "bun";
 import { isNonBusinessDay, refreshHolidays } from "./holidays";
+import { BUNDLED, ROOT, step } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 
 async function main() {
   const force = process.argv.includes("--force");
@@ -47,10 +47,10 @@ async function main() {
     if (existsSync(fullFlag)) {
       const since = (await Bun.file(fullFlag).text()).trim();
       console.log(`   전체 재수집 예약 → ${since}부터`);
-      await $`bun pipeline/collect.ts --since ${since}`.cwd(ROOT);
+      await step("collect", "--since", since);
       rmSync(fullFlag);
     } else {
-      await $`bun pipeline/collect.ts`.cwd(ROOT);
+      await step("collect");
     }
   } catch (e: any) {
     console.log(`   ⚠ 수집 오류: ${e.message?.slice(0, 100)}`);
@@ -69,7 +69,7 @@ async function main() {
   // ── 2. identity 동기화 (신규 단지 자동 추가) ─────────
   console.log("2️⃣  identity 동기화...");
   try {
-    await $`bun pipeline/identity.ts`.cwd(ROOT);
+    await step("identity");
   } catch (e: any) {
     console.log(`   ⚠ identity 오류: ${e.message?.slice(0, 100)}`);
   }
@@ -81,13 +81,13 @@ async function main() {
   console.log("3️⃣  식별자 검증...");
   try {
     for (const stage of ["truth", "hcode", "naver", "kapt", "apply"]) {
-      await $`python3 pipeline/verify_identity.py ${stage}`.cwd(ROOT);
+      await step("verify_identity", stage);
     }
     // 좌표/고저차/배정초 보강 (식별자가 바뀐 단지는 apply에서 무효화됨)
-    await $`bun pipeline/collect_coords.ts`.cwd(ROOT);
-    await $`python3 pipeline/verify_identity.py coords`.cwd(ROOT); // 동별 좌표 없는 단지 → 지번 좌표
-    await $`bun pipeline/collect_slope.ts`.cwd(ROOT);
-    await $`bun pipeline/collect_schools.ts`.cwd(ROOT);
+    await step("collect_coords");
+    await step("verify_identity", "coords"); // 동별 좌표 없는 단지 → 지번 좌표
+    await step("collect_slope");
+    await step("collect_schools");
   } catch (e: any) {
     console.log(`   ⚠ 식별자 검증 오류: ${e.message?.slice(0, 100)}`);
   }
@@ -98,10 +98,10 @@ async function main() {
   try {
     const isFriday = now.getDay() === 5;
     // 신규 단지 증분은 매일. 금요일(KB 갱신일)엔 전체 시세 갱신 + 미매칭 단지 재시도.
-    await $`bun pipeline/collect_kb_price.ts`.cwd(ROOT);
+    await step("collect_kb_price");
     if (isFriday) {
-      await $`bun pipeline/collect_kb_price.ts --retry-failed`.cwd(ROOT);
-      await $`bun pipeline/collect_kb_price.ts --refresh-price`.cwd(ROOT);
+      await step("collect_kb_price", "--retry-failed");
+      await step("collect_kb_price", "--refresh-price");
     }
   } catch (e: any) {
     console.log(`   ⚠ KB시세 오류: ${e.message?.slice(0, 100)}`);
@@ -110,14 +110,14 @@ async function main() {
   // ── 4. 스코어링 재생성 + 배포 ────────────────────────
   console.log("4️⃣  스코어링 재생성 + 배포...");
   try {
-    await $`bun pipeline/sync.ts`.cwd(ROOT);
+    await step("sync");
     console.log("   sync 완료\n");
   } catch (e: any) {
     console.log(`   ⚠ sync 오류: ${e.message?.slice(0, 100)}`);
     // 재시도
     console.log("   재시도...");
     try {
-      await $`bun pipeline/sync.ts`.cwd(ROOT);
+      await step("sync");
       console.log("   재시도 성공\n");
     } catch {
       console.log("   ❌ sync 최종 실패\n");
@@ -125,9 +125,9 @@ async function main() {
   }
 
   // ── 5. 빌드 + 배포 (sync.ts 빌드 실패 시 수동) ──────
-  const scoringDir = join(ROOT, "..", "home-scoring");
+  const scoringDir = ROOT;
   const distIndex = join(scoringDir, "dist", "index.html");
-  if (!(await Bun.file(distIndex).exists())) {
+  if (!BUNDLED && !(await Bun.file(distIndex).exists())) {
     console.log("   빌드 재시도...");
     try {
       await $`node_modules/.bin/vite build`.cwd(scoringDir);

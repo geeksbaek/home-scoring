@@ -11,8 +11,8 @@ import { XMLParser } from "fast-xml-parser";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { type Trade, readCsv, writeCsv, deduplicate, dedupKey } from "./csv";
+import { ROOT } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 const DATA_DIR = join(ROOT, "data");
 const OUT_PATH = join(DATA_DIR, "apt_trade_filtered.csv");
 

@@ -28,6 +28,7 @@ import json
 import os
 import random
 import re
+import sys
 import threading
 import time
 from collections import deque
@@ -38,7 +39,8 @@ from urllib.parse import urlparse, parse_qs
 
 from curl_cffi import requests
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = (Path(sys.executable).parent.parent.parent if getattr(sys, "frozen", False)  # 맥미니: bin/<이름>/<이름>
+        else Path(__file__).resolve().parent.parent)
 DATA_DIR = ROOT / "data"
 
 PORT = int(os.environ.get("PORT", "8787"))
@@ -65,7 +67,7 @@ def _load_token() -> str:
     t = os.environ.get("PROXY_TOKEN", "").strip()
     if t:
         return t
-    f = Path(__file__).resolve().parent.parent / "data" / "_proxy_token"
+    f = ROOT / "data" / "_proxy_token"
     try:
         return f.read_text(encoding="utf-8").strip()
     except Exception:

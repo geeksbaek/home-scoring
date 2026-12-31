@@ -499,7 +499,7 @@ function shouldInclude(item: RssItem, options: CliOptions): boolean {
   return true;
 }
 
-async function main() {
+export async function main() {
   const options = parseArgs(process.argv.slice(2));
   const existing = await readExisting(options.output);
   const byId = new Map(existing.map((item) => [item.id, item]));

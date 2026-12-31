@@ -5,14 +5,14 @@
  *   bun src/sync.ts
  */
 
-import { copyFileSync, existsSync, readdirSync, unlinkSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, rmSync, unlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type Trade, readCsv, mean, median, mode, groupBy } from "./csv";
 import { isNonBusinessDay } from "./holidays";
 import { packPriceSeries } from "../src/lib/pricePack";
+import { BUNDLED, ROOT } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 const DATA_DIR = join(ROOT, "data");
 const ICLOUD_DIR = join(
   homedir(),
@@ -20,7 +20,7 @@ const ICLOUD_DIR = join(
   "Mobile Documents",
   "com~apple~CloudDocs",
 );
-const PAGES_DIR = join(homedir(), "GitHub", "home-scoring");
+const PAGES_DIR = ROOT;
 
 const ICLOUD_FILES = ["apt_scoring_results.md"];
 const MAX_SHARD_BYTES = 80 * 1024 * 1024;
@@ -774,7 +774,17 @@ async function updatePages() {
     return;
   }
 
-  // 로컬 빌드 + gh-pages 브랜치 직접 배포
+  // 화면을 만들어 gh-pages 브랜치에 직접 배포
+  if (!(BUNDLED ? assemble() : build())) return;
+  if (process.argv.includes("--no-push")) {
+    console.log("  → --no-push: dist/만 만들고 배포 스킵");
+    return;
+  }
+  push();
+}
+
+/** 저장소에서: vite 빌드 */
+function build(): boolean {
   const gitOpts = { cwd: PAGES_DIR };
   // main 브랜치는 가벼움 유지: 큰 data 파일들은 gh-pages에만 배포.
   // --cached: index에서만 제거, working tree 파일은 유지 (vite build가 dist로 복사해야 함)
@@ -792,11 +802,26 @@ async function updatePages() {
     console.log("  node_modules 없음 → bun install");
     Bun.spawnSync(["bun", "install", "--frozen-lockfile"], gitOpts);
   }
-  const build = Bun.spawnSync(["bun", "run", "build"], gitOpts);
-  if (build.exitCode !== 0) {
-    console.error("  ✗ 빌드 실패");
-    return;
+  const built = Bun.spawnSync(["bun", "run", "build"], gitOpts);
+  if (built.exitCode !== 0) console.error("  ✗ 빌드 실패");
+  return built.exitCode === 0;
+}
+
+/** 맥미니에서: M3에서 미리 빌드한 화면(web/)에 방금 갱신한 자료(public/)를 합친다 */
+function assemble(): boolean {
+  const distDir = join(ROOT, "dist");
+  rmSync(distDir, { recursive: true, force: true });
+  for (const from of ["public", "web"]) {
+    const r = Bun.spawnSync(["/bin/cp", "-cR", join(ROOT, from) + "/.", distDir + "/"]);
+    if (r.exitCode !== 0) {
+      console.error(`  ✗ ${from}/ 복사 실패: ${r.stderr.toString().trim()}`);
+      return false;
+    }
   }
+  return existsSync(join(distDir, "index.html"));
+}
+
+function push() {
   const distDir = join(PAGES_DIR, "dist");
   // dist/ 내용을 gh-pages 브랜치로 push
   const r1 = Bun.spawnSync(["git", "init"], { cwd: distDir });

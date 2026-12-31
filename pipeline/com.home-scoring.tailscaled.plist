@@ -44,6 +44,6 @@
 	<key>ThrottleInterval</key>
 	<integer>10</integer>
 	<key>WorkingDirectory</key>
-	<string>/Users/jongyeol/GitHub/home-scoring</string>
+	<string>/Users/jongyeol/Library/Application Support/home-scoring</string>
 </dict>
 </plist>

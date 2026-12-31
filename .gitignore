@@ -1,5 +1,6 @@
 node_modules
 dist
+build
 bun.lock
 *.local
 .DS_Store

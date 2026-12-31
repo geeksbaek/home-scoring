@@ -12,9 +12,10 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { ROOT } from "./root";
 import { join } from "node:path";
 
-const CACHE_PATH = join(import.meta.dir, "..", "data", "holidays_cache.json");
+const CACHE_PATH = join(ROOT, "data", "holidays_cache.json");
 
 const GOOGLE_HOLIDAY_ICS =
   "https://calendar.google.com/calendar/ical/ko.south_korea%23holiday%40group.v.calendar.google.com/public/basic.ics";

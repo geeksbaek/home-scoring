@@ -13,8 +13,8 @@
 import { join } from "node:path";
 import { sync } from "./sync";
 import { isNonBusinessDay, refreshHolidays } from "./holidays";
+import { ROOT } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 const OUT_PATH = join(ROOT, "data", "commute_results.json");
 // 단지 좌표 캐시 (좌표는 불변 → 매일 geocode 5,300+회 생략). query가 바뀌면 무효화.
 const COORDS_CACHE_PATH = join(ROOT, "data", "commute_coords_cache.json");

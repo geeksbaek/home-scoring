@@ -6,8 +6,8 @@
  */
 import { join } from "node:path";
 import { existsSync } from "node:fs";
+import { ROOT } from "./root";
 
-const ROOT = join(import.meta.dir, "..");
 const DATA_DIR = join(ROOT, "data");
 const GOOGLE_KEY = process.env.GOOGLE_API_KEY!;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
