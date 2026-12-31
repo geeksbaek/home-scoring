@@ -7,6 +7,8 @@ if launchctl list | awk '$3 ~ /^com\.home-scoring\.(daily|commute|molit)/ && $1 
 ssh m3max 'bash ~/GitHub/home-scoring/scripts/build-macmini.sh' >/dev/null
 rm -rf "$D/new"; mkdir -p "$D/new"
 rsync -a m3max:GitHub/home-scoring/build/macmini/ m3max:GitHub/home-scoring/scripts/deploy-macmini.sh "$D/new/"
+# 서명 신원이 같으면 다시 묶어도 macOS 권한(iCloud Drive 접근)이 유지된다
+codesign -f -s "Apple Development: geeksbaek@gmail.com (F73X5NNKAX)" -i com.jongyeol.home-scoring "$D/new/bin/home-scoring" 2>/dev/null
 "$D/new/bin/home-scoring" --help >/dev/null 2>&1 || [[ $? == 2 ]]
 mv "$D/new/deploy-macmini.sh" "$D/deploy.sh"
 for x in bin web; do rm -rf "$D/$x.prev"; if [[ -d "$D/$x" ]]; then mv "$D/$x" "$D/$x.prev"; fi; mv "$D/new/$x" "$D/$x"; done
